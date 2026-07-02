@@ -62,14 +62,14 @@ export default function App() {
               </p>
             </div>
             <div className="flex gap-2">
-              <div className="flex items-center gap-1.5 border border-border-muted rounded-lg px-3 py-2">
+              <div className="flex items-center gap-1.5 border border-border-muted rounded-lg px-3 py-2 hover:border-gray-500">
                 <TimeSelect
                   value={activeHours.start}
                   onChange={(val) =>
                     setActiveHours((prev) => ({ ...prev, start: val }))
                   }
                 />
-                <span className="text-border-muted text-xs">—</span>
+                <span className="text-border-muted text-xs">-</span>
                 <TimeSelect
                   value={activeHours.end}
                   onChange={(val) =>

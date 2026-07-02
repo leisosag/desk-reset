@@ -23,7 +23,7 @@ export default function HabitsConfigModal({
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="btn-close cursor-pointer text-text-muted"
+            className="btn-close cursor-pointer text-text-muted hover:text-text-secondary"
           >
             <X />
           </button>

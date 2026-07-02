@@ -27,7 +27,7 @@ export default function NotificationBanner({
         <button
           onClick={() => onDismiss(n.id)}
           aria-label="Cerrar notificación"
-          className="btn-close cursor-pointer text-text-muted"
+          className="btn-close cursor-pointer text-text-muted hover:text-text-secondary"
         >
           <X />
         </button>

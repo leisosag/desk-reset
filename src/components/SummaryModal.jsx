@@ -30,7 +30,7 @@ export default function SummaryModal({ habitStates, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="btn-close cursor-pointer text-text-muted"
+            className="btn-close cursor-pointer text-text-muted hover:text-text-secondary"
             aria-label="Cerrar resumen"
           >
             <X />

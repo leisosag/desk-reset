@@ -54,6 +54,6 @@
   }
 
   .btn-close {
-    @apply hover:text-text-secondary transition-colors bg-transparent border-none text-xl leading-none;
+    @apply transition-colors bg-transparent border-none text-xl leading-none;
   }
 }

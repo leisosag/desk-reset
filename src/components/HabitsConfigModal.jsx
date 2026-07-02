@@ -15,7 +15,7 @@ export default function HabitsConfigModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 bg-surface border border-border rounded-2xl p-6 w-full max-w-lg mx-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-h-[80vh] flex flex-col">
+      <div className="relative z-10 bg-surface border border-border rounded-2xl p-6 w-full max-w-lg mx-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-h-[92vh] flex flex-col">
         <div className="flex justify-between items-center mb-5">
           <h2 className="text-text-primary font-semibold text-lg">
             Configurar hábitos
@@ -29,7 +29,7 @@ export default function HabitsConfigModal({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {CATEGORIES.map((category) => (
             <div key={category}>
               <p className="text-text-muted text-xs font-medium mb-2 uppercase tracking-wider">

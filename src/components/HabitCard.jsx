@@ -1,3 +1,4 @@
+import { CaretDown, Check } from '@phosphor-icons/react';
 import CircularProgress from './CircularProgress';
 import { formatTime } from '../utils/time';
 import { INTERVAL_OPTIONS } from '../data/habits';
@@ -16,120 +17,113 @@ export default function HabitCard({
 }) {
   if (!state) return null;
 
-  const { id, icon, name, description } = habit;
+  const { id, icon: HabitIcon, name, description } = habit;
   const { enabled, interval, remaining, snoozed } = state;
-
-  const total = interval * 60;
-  const progress = total > 0 ? 1 - remaining / total : 0;
-  const isUrgent = enabled && remaining < 60 && remaining > 0;
   const isDue = enabled && remaining === 0;
-
-  const ringColor = isDue ? '#2dd4bf' : isUrgent ? '#99f6e4' : '#2dd4bf33';
-  const timerColorClass = isDue
-    ? 'text-teal'
-    : isUrgent
-      ? 'text-teal-light'
-      : 'text-text-muted';
-
-  const HabitIcon = habit.icon;
+  const isCounting = enabled && isActiveHours && !isDue;
+  const duration = (snoozed ? SNOOZE_MINUTES : interval) * 60;
+  const progress = isDue ? 1 : isCounting ? remaining / duration : 0;
+  const headingId = `habit-${id}-heading`;
+  const timerLabel = snoozed ? 'Pausa pospuesta' : 'Próxima pausa';
 
   return (
-    <div
-      className={[
-        'bg-surface rounded-xl p-5 flex flex-col gap-4 transition-all duration-300 border',
-        isDue
-          ? 'border-teal shadow-[0_0_16px_rgba(45,212,191,0.12)]'
-          : 'border-border',
-        !enabled ? 'opacity-45' : '',
-      ].join(' ')}
+    <article
+      aria-labelledby={headingId}
+      className={`habit-card ${isDue ? 'habit-card-due' : ''}`}
     >
-      {/* Header */}
-      <div className="flex justify-between items-start">
-        <div>
-          <HabitIcon className="size-5 text-primary mb-1" />
-          <div className="text-text-primary font-semibold text-sm">{name}</div>
-          <div className="text-text-muted text-xs mt-0.5">{description}</div>
-        </div>
-
+      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.75rem] items-center gap-x-2.5">
+        <span
+          className={`grid size-9 place-items-center rounded-lg ${enabled ? 'bg-teal-bg text-teal' : 'bg-surface-raised text-text-secondary'}`}
+        >
+          <HabitIcon className="size-[19px]" aria-hidden="true" />
+        </span>
+        <h3 id={headingId} className="text-base leading-tight font-semibold text-text-primary">
+          {name}
+        </h3>
         <button
-          onClick={() => onToggle(id)}
+          type="button"
           role="switch"
           aria-checked={enabled}
-          aria-label={`${enabled ? 'Desactivar' : 'Activar'} ${name}`}
-          className="relative flex-shrink-0 w-10 h-[22px] rounded-full border-none cursor-pointer transition-colors duration-200"
-          style={{ background: enabled ? '#2dd4bf' : '#374151' }}
+          aria-labelledby={headingId}
+          onClick={() => onToggle(id)}
+          className="habit-switch"
         >
-          <div
-            className="absolute top-[3px] w-4 h-4 rounded-full bg-white transition-all duration-200"
-            style={{ left: enabled ? 21 : 3 }}
-          />
+          <span aria-hidden="true" />
         </button>
       </div>
 
-      {/* Ring + interval selector */}
-      <div className="flex items-center gap-4">
-        <div className="relative w-[72px] h-[72px] flex-shrink-0">
-          <CircularProgress progress={progress} color={ringColor} />
-          <div
-            className={`absolute inset-0 flex items-center justify-center font-mono text-xs font-semibold ${timerColorClass}`}
-          >
-            {!isActiveHours ? (
-              <span className="text-[10px] text-text-muted text-center leading-tight px-1">
-                Retoma
-                <br />a las {activeHours.start}
-              </span>
-            ) : enabled ? (
-              isDue ? (
-                '¡Ya!'
-              ) : (
-                formatTime(remaining)
-              )
-            ) : (
-              '--:--'
-            )}
-          </div>
-        </div>
+      <p className="pt-1 text-sm leading-5 text-text-secondary">{description}</p>
 
-        <div className="flex-1">
-          <div className="text-text-muted text-xs mb-1.5">Cada</div>
-          <div className="flex gap-1 flex-wrap">
-            {INTERVAL_OPTIONS.map((min) => (
-              <button
-                key={min}
-                onClick={() => onIntervalChange(id, min)}
-                className={`px-2 py-1 rounded text-xs border cursor-pointer transition-all duration-150 ${
-                  min === interval
-                    ? 'border-teal bg-teal-bg text-teal'
-                    : 'border-border-muted bg-transparent text-text-muted hover:border-gray-500'
-                }`}
+      <div className="grid min-h-[84px] grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
+        <CircularProgress progress={progress} />
+        <div>
+          {isCounting ? (
+            <>
+              <p className="text-xs text-text-muted">{timerLabel}</p>
+              <p
+                role="timer"
+                aria-label={timerLabel}
+                className="text-[34px] leading-none font-semibold tracking-tight text-text-primary tabular-nums"
               >
-                {min}m
-              </button>
-            ))}
-          </div>
+                {formatTime(remaining)}
+              </p>
+            </>
+          ) : isDue ? (
+            <p className="text-xl leading-tight font-semibold text-teal">Pausa pendiente</p>
+          ) : enabled ? (
+            <>
+              <p className="text-xs text-text-muted">Retoma a las</p>
+              <p className="text-[28px] leading-none font-semibold tracking-tight text-text-secondary tabular-nums">
+                {activeHours.start}
+              </p>
+            </>
+          ) : (
+            <p className="text-xl leading-tight font-medium text-text-secondary">
+              Desactivado
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Actions when due */}
+      <label className="flex items-center justify-between gap-3 border-t border-border pt-2 text-sm text-text-secondary">
+        <span>Intervalo</span>
+        <span className="relative shrink-0">
+          <select
+            aria-label={`Intervalo de ${name}`}
+            value={interval}
+            onChange={(event) => onIntervalChange(id, Number(event.target.value))}
+            className="dashboard-select appearance-none pr-9 pl-3"
+          >
+            {INTERVAL_OPTIONS.map((minutes) => (
+              <option key={minutes} value={minutes}>{minutes} min</option>
+            ))}
+          </select>
+          <CaretDown
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-text-muted"
+          />
+        </span>
+      </label>
+
       {isDue && (
-        <div className="flex gap-2">
-          <button onClick={() => onDone(id)} className="btn-primary">
-            ✓ Listo
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            onClick={() => onDone(id)}
+            className="btn-primary flex min-h-11 items-center justify-center gap-1.5"
+          >
+            <Check className="size-4" aria-hidden="true" />
+            Listo
           </button>
           <button
+            type="button"
             onClick={() => onSnooze(id)}
-            className="btn-secondary text-text-secondary"
+            className="btn-secondary min-h-11 text-text-primary"
           >
-            +{SNOOZE_MINUTES} min
+            Posponer {SNOOZE_MINUTES} min
           </button>
         </div>
       )}
-
-      {snoozed && (
-        <div className="text-xs text-text-muted text-center">
-          Pospuesto {SNOOZE_MINUTES} min
-        </div>
-      )}
-    </div>
+    </article>
   );
 }

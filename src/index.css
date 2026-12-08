@@ -8,13 +8,19 @@
 @tailwind utilities;
 
 @theme {
-  --color-base: #0f1117;
-  --color-surface: #1a1d27;
-  --color-border: #252836;
-  --color-border-muted: #374151;
-  --color-teal: #2dd4bf;
+  --color-base: #101718;
+  --color-surface: #172022;
+  --color-surface-raised: #202c2d;
+  --color-border: #303e40;
+  --color-border-muted: #3d5150;
+  --color-control-border: #647775;
+  --color-text-primary: #eef4f1;
+  --color-text-secondary: #c3d0cd;
+  --color-text-muted: #abbab7;
+  --color-primary: #c3d0cd;
+  --color-teal: #79e0c8;
   --color-teal-light: #99f6e4;
-  --color-teal-bg: #0d3d38;
+  --color-teal-bg: #1b3530;
   --color-teal-dim: #2dd4bf33;
 
   --font-sans: 'Inter', sans-serif;
@@ -29,7 +35,8 @@
   }
 
   body {
-    @apply bg-base text-gray-50 font-sans min-h-screen;
+    color-scheme: dark;
+    @apply bg-base text-text-primary font-sans min-h-screen;
   }
 
   button:focus-visible {
@@ -45,6 +52,65 @@
 }
 
 @layer components {
+  .dashboard-control {
+    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-control-border bg-surface px-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-raised active:bg-teal-bg;
+  }
+
+  .dashboard-control[aria-pressed='true'] {
+    @apply border-teal bg-teal-bg text-teal;
+  }
+
+  .dashboard-select {
+    @apply min-h-11 cursor-pointer rounded-lg border border-control-border bg-surface px-2.5 text-base text-text-primary tabular-nums transition-colors hover:bg-surface-raised sm:text-sm;
+  }
+
+  .dashboard-select:focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal;
+  }
+
+  .schedule-select {
+    @apply border-transparent bg-transparent px-1;
+  }
+
+  .habit-card {
+    @apply grid min-w-0 content-start rounded-2xl border border-border bg-surface px-4 pt-3 pb-3;
+  }
+
+  @media (min-width: 600px) {
+    .habit-card {
+      grid-template-rows: auto minmax(2.75rem, auto);
+    }
+  }
+
+  .habit-card-due {
+    @apply border-teal;
+  }
+
+  .habit-switch {
+    @apply relative grid size-11 cursor-pointer place-items-center rounded-lg;
+  }
+
+  .habit-switch span {
+    @apply relative h-[22px] w-[38px] rounded-full border border-control-border bg-base transition-colors;
+  }
+
+  .habit-switch span::after {
+    content: '';
+    @apply absolute top-[3px] left-[3px] size-3.5 rounded-full bg-text-muted transition-transform;
+  }
+
+  .habit-switch[aria-checked='true'] span {
+    @apply border-teal bg-teal-bg;
+  }
+
+  .habit-switch[aria-checked='true'] span::after {
+    @apply translate-x-4 bg-teal;
+  }
+
+  .habit-switch:hover span {
+    @apply border-text-primary;
+  }
+
   .btn-primary {
     @apply flex-1 bg-teal border-none rounded-lg text-base font-bold text-sm py-2 cursor-pointer transition-opacity hover:opacity-90;
   }

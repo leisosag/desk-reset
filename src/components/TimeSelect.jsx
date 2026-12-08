@@ -1,4 +1,4 @@
-export default function TimeSelect({ value, onChange }) {
+export default function TimeSelect({ label, value, onChange }) {
   const hours = Array.from(
     { length: 24 },
     (_, i) => String(i).padStart(2, '0') + ':00',
@@ -6,13 +6,14 @@ export default function TimeSelect({ value, onChange }) {
 
   return (
     <select
+      aria-label={label}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="bg-transparent text-text-muted text-xs border-none outline-none cursor-pointer appearance-none"
+      onChange={(event) => onChange(event.target.value)}
+      className="dashboard-select schedule-select"
     >
-      {hours.map((h) => (
-        <option key={h} value={h} className="bg-surface text-text-primary">
-          {h}
+      {hours.map((hour) => (
+        <option key={hour} value={hour}>
+          {hour}
         </option>
       ))}
     </select>

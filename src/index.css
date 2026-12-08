@@ -86,6 +86,22 @@
     @apply border-teal;
   }
 
+  .habit-card-completed {
+    border-color: color-mix(in oklab, var(--color-teal) 58%, var(--color-border));
+    animation: habit-completion-glow 1.8s ease-out both;
+  }
+
+  @keyframes habit-completion-glow {
+    from {
+      border-color: var(--color-teal);
+      box-shadow: 0 0 18px color-mix(in oklab, var(--color-teal) 28%, transparent);
+    }
+
+    to {
+      box-shadow: 0 0 6px color-mix(in oklab, var(--color-teal) 10%, transparent);
+    }
+  }
+
   .habit-switch {
     @apply relative grid size-11 cursor-pointer place-items-center rounded-lg;
   }

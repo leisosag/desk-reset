@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle,
   Clock,
@@ -15,6 +15,8 @@ import NotificationBanner from './components/NotificationBanner';
 import TimeSelect from './components/TimeSelect';
 import SummaryModal from './components/SummaryModal';
 import HabitsConfigModal from './components/HabitsConfigModal';
+
+const COMPLETION_FEEDBACK_MS = 3200;
 
 export default function App() {
   const {
@@ -39,6 +41,23 @@ export default function App() {
     toggleVisibility,
   } = useHabits();
   const [showConfig, setShowConfig] = useState(false);
+  const [recentCompletion, setRecentCompletion] = useState(null);
+
+  useEffect(() => {
+    if (!recentCompletion) return;
+
+    const timeout = window.setTimeout(
+      () => setRecentCompletion(null),
+      COMPLETION_FEEDBACK_MS,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [recentCompletion]);
+
+  function handleDone(id) {
+    markDone(id);
+    const habit = HABITS.find((item) => item.id === id);
+    setRecentCompletion(habit ? { id, name: habit.name } : null);
+  }
 
   const dayStatus = !isActiveHours
     ? 'Fuera de horario'
@@ -53,8 +72,11 @@ export default function App() {
         notifications={notifications}
         onDismiss={dismiss}
         onSnooze={snooze}
-        onDone={markDone}
+        onDone={handleDone}
       />
+      <p className="sr-only" role="status" aria-atomic="true">
+        {recentCompletion && `${recentCompletion.name}. Pausa registrada.`}
+      </p>
 
       <div className="mx-auto max-w-[1080px] px-4 pt-7 pb-8 sm:px-8 sm:pt-11">
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
@@ -186,10 +208,11 @@ export default function App() {
                       state={habitStates[habit.id]}
                       onToggle={toggle}
                       onIntervalChange={setInterval}
-                      onDone={markDone}
+                      onDone={handleDone}
                       onSnooze={snooze}
                       isActiveHours={isActiveHours}
                       activeHours={activeHours}
+                      justCompleted={recentCompletion?.id === habit.id}
                     />
                   ),
                 )}

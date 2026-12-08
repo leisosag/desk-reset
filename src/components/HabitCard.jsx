@@ -1,4 +1,4 @@
-import { CaretDown, Check } from '@phosphor-icons/react';
+import { CaretDown, Check, CheckCircle } from '@phosphor-icons/react';
 import CircularProgress from './CircularProgress';
 import { formatTime } from '../utils/time';
 import { INTERVAL_OPTIONS } from '../data/habits';
@@ -14,6 +14,7 @@ export default function HabitCard({
   onSnooze,
   activeHours,
   isActiveHours,
+  justCompleted,
 }) {
   if (!state) return null;
 
@@ -29,7 +30,7 @@ export default function HabitCard({
   return (
     <article
       aria-labelledby={headingId}
-      className={`habit-card ${isDue ? 'habit-card-due' : ''}`}
+      className={`habit-card ${isDue ? 'habit-card-due' : ''} ${justCompleted ? 'habit-card-completed' : ''}`}
     >
       <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.75rem] items-center gap-x-2.5">
         <span
@@ -57,9 +58,15 @@ export default function HabitCard({
       <div className="grid min-h-[84px] grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
         <CircularProgress progress={progress} />
         <div>
+          {justCompleted && (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-teal">
+              <CheckCircle className="size-4 shrink-0" aria-hidden="true" />
+              Pausa registrada
+            </p>
+          )}
           {isCounting ? (
             <>
-              <p className="text-xs text-text-muted">{timerLabel}</p>
+              {!justCompleted && <p className="text-xs text-text-muted">{timerLabel}</p>}
               <p
                 role="timer"
                 aria-label={timerLabel}

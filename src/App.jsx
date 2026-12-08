@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle,
   Clock,
   Gear,
   Heart,
   Moon,
+  Play,
   SunHorizon,
   Timer,
 } from '@phosphor-icons/react';
@@ -12,6 +13,7 @@ import { HABITS } from './data/habits';
 import { useHabits } from './hooks/useHabits';
 import HabitCard from './components/HabitCard';
 import NotificationBanner from './components/NotificationBanner';
+import NotificationPermission from './components/NotificationPermission';
 import TimeSelect from './components/TimeSelect';
 import SummaryModal from './components/SummaryModal';
 import HabitsConfigModal from './components/HabitsConfigModal';
@@ -42,6 +44,9 @@ export default function App() {
   } = useHabits();
   const [showConfig, setShowConfig] = useState(false);
   const [recentCompletion, setRecentCompletion] = useState(null);
+  const [demoStep, setDemoStep] = useState(null);
+  const demoTriggerRef = useRef(null);
+  const configTriggerRef = useRef(null);
 
   useEffect(() => {
     if (!recentCompletion) return;
@@ -59,6 +64,18 @@ export default function App() {
     setRecentCompletion(habit ? { id, name: habit.name } : null);
   }
 
+  function closeDemo() {
+    setDemoStep(null);
+    demoTriggerRef.current?.focus();
+  }
+
+  function closeConfig() {
+    setShowConfig(false);
+    if (document.activeElement === document.body) {
+      configTriggerRef.current?.focus();
+    }
+  }
+
   const dayStatus = !isActiveHours
     ? 'Fuera de horario'
     : dndManual
@@ -73,6 +90,9 @@ export default function App() {
         onDismiss={dismiss}
         onSnooze={snooze}
         onDone={handleDone}
+        demoStep={demoStep}
+        onDemoDismiss={closeDemo}
+        onDemoDone={() => setDemoStep('completed')}
       />
       <p className="sr-only" role="status" aria-atomic="true">
         {recentCompletion && `${recentCompletion.name}. Pausa registrada.`}
@@ -93,14 +113,27 @@ export default function App() {
               Pausas breves para cuidarte mientras trabajás.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowConfig(true)}
-            className="dashboard-control mt-0.5"
-          >
-            <Gear className="size-[18px]" aria-hidden="true" />
-            Gestionar hábitos
-          </button>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <button
+              ref={configTriggerRef}
+              type="button"
+              onClick={() => setShowConfig(true)}
+              className="dashboard-control"
+            >
+              <Gear className="size-[18px]" aria-hidden="true" />
+              Gestionar hábitos
+            </button>
+            <button
+              ref={demoTriggerRef}
+              type="button"
+              aria-expanded={demoStep !== null}
+              onClick={() => setDemoStep('preview')}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm font-medium text-teal hover:underline"
+            >
+              <Play className="size-4" aria-hidden="true" />
+              Probar una pausa
+            </button>
+          </div>
         </header>
 
         <main>
@@ -142,15 +175,18 @@ export default function App() {
               />
             </div>
 
-            <button
-              type="button"
-              onClick={toggleDnd}
-              aria-pressed={dndManual}
-              className="dashboard-control sm:ml-auto"
-            >
-              <Moon className="size-4" aria-hidden="true" />
-              No molestar
-            </button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:ml-auto">
+              <NotificationPermission />
+              <button
+                type="button"
+                onClick={toggleDnd}
+                aria-pressed={dndManual}
+                className="dashboard-control"
+              >
+                <Moon className="size-4" aria-hidden="true" />
+                No molestar
+              </button>
+            </div>
           </section>
 
           <section aria-labelledby="habits-heading">
@@ -244,7 +280,7 @@ export default function App() {
         <HabitsConfigModal
           visibleHabits={visibleHabits}
           onToggle={toggleVisibility}
-          onClose={() => setShowConfig(false)}
+          onClose={closeConfig}
         />
       )}
     </>

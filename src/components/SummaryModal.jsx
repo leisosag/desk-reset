@@ -1,9 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { X } from '@phosphor-icons/react';
 import { HABITS } from '../data/habits';
+import Modal from './Modal';
 
 export default function SummaryModal({ habitStates, totalCompleted, onClose }) {
-  const dialogRef = useRef(null);
   const completedHabits = HABITS.map((habit) => ({
     habit,
     count: habitStates[habit.id]?.completedToday ?? 0,
@@ -11,53 +9,13 @@ export default function SummaryModal({ habitStates, totalCompleted, onClose }) {
     .filter(({ count }) => count > 0)
     .sort((first, second) => second.count - first.count);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog.open) dialog.showModal();
-  }, []);
-
-  function handleBackdropClick(event) {
-    const dialog = event.currentTarget;
-    if (event.target !== dialog) return;
-
-    const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    const { clientX, clientY } = event;
-    if (
-      clientX < left ||
-      clientX > right ||
-      clientY < top ||
-      clientY > bottom
-    ) {
-      dialog.close();
-    }
-  }
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="daily-summary-title"
+    <Modal
+      title="Resumen del día"
+      titleId="daily-summary-title"
+      closeLabel="Cerrar resumen"
       onClose={onClose}
-      onClick={handleBackdropClick}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-0 text-text-primary shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
-      <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-border bg-surface px-5 py-2 sm:px-6">
-        <h2
-          id="daily-summary-title"
-          className="text-xl font-semibold tracking-tight"
-        >
-          Resumen del día
-        </h2>
-        <form method="dialog">
-          <button
-            type="submit"
-            aria-label="Cerrar resumen"
-            className="grid size-11 cursor-pointer place-items-center rounded-lg text-text-secondary hover:bg-surface-raised hover:text-text-primary"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </form>
-      </header>
-
       <div className="px-5 pt-5 pb-6 sm:px-6">
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-5xl leading-none font-semibold tracking-tight text-teal tabular-nums">
@@ -120,6 +78,6 @@ export default function SummaryModal({ habitStates, totalCompleted, onClose }) {
               : '¡Excelente jornada!'}
         </p>
       </div>
-    </dialog>
+    </Modal>
   );
 }

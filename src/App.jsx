@@ -233,7 +233,11 @@ export default function App() {
       </div>
 
       {showSummary && (
-        <SummaryModal habitStates={habitStates} onClose={closeSummary} />
+        <SummaryModal
+          habitStates={habitStates}
+          totalCompleted={totalCompleted}
+          onClose={closeSummary}
+        />
       )}
 
       {showConfig && (

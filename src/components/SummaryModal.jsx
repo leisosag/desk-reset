@@ -1,89 +1,125 @@
-import { HABITS } from '../data/habits';
+import { useEffect, useRef } from 'react';
 import { X } from '@phosphor-icons/react';
+import { HABITS } from '../data/habits';
 
-export default function SummaryModal({ habitStates, onClose }) {
-  const totalCompleted = Object.values(habitStates).reduce(
-    (acc, s) => acc + s.completedToday,
-    0,
-  );
+export default function SummaryModal({ habitStates, totalCompleted, onClose }) {
+  const dialogRef = useRef(null);
+  const completedHabits = HABITS.map((habit) => ({
+    habit,
+    count: habitStates[habit.id]?.completedToday ?? 0,
+  }))
+    .filter(({ count }) => count > 0)
+    .sort((first, second) => second.count - first.count);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) dialog.showModal();
+  }, []);
+
+  function handleBackdropClick(event) {
+    const dialog = event.currentTarget;
+    if (event.target !== dialog) return;
+
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    const { clientX, clientY } = event;
+    if (
+      clientX < left ||
+      clientX > right ||
+      clientY < top ||
+      clientY > bottom
+    ) {
+      dialog.close();
+    }
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative z-10 bg-surface border border-border rounded-2xl p-6 w-full max-w-sm mx-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-        {/* Header */}
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="text-text-primary font-semibold text-xl">
-              Resumen del día
-            </h2>
-            <p className="text-text-muted text-xs mt-0.5">
-              {totalCompleted} hábito{totalCompleted !== 1 ? 's' : ''}{' '}
-              completado{totalCompleted !== 1 ? 's' : ''}
-            </p>
-          </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="daily-summary-title"
+      onClose={onClose}
+      onClick={handleBackdropClick}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-0 text-text-primary shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
+      <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-border bg-surface px-5 py-2 sm:px-6">
+        <h2
+          id="daily-summary-title"
+          className="text-xl font-semibold tracking-tight"
+        >
+          Resumen del día
+        </h2>
+        <form method="dialog">
           <button
-            onClick={onClose}
-            className="btn-close cursor-pointer text-text-muted hover:text-text-secondary"
+            type="submit"
             aria-label="Cerrar resumen"
+            className="grid size-11 cursor-pointer place-items-center rounded-lg text-text-secondary hover:bg-surface-raised hover:text-text-primary"
           >
-            <X />
+            <X className="size-5" aria-hidden="true" />
           </button>
-        </div>
+        </form>
+      </header>
 
-        {/* Lista de hábitos */}
-        <div className="flex flex-col gap-3">
-          {HABITS.map((habit) => {
-            const count = habitStates[habit.id]?.completedToday ?? 0;
-            const enabled = habitStates[habit.id]?.enabled;
-            const HabitIcon = habit.icon;
+      <div className="px-5 pt-5 pb-6 sm:px-6">
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-5xl leading-none font-semibold tracking-tight text-teal tabular-nums">
+            {totalCompleted}
+          </span>{' '}
+          <span className="text-sm font-medium text-text-secondary">
+            {totalCompleted === 1 ? 'pausa completada' : 'pausas completadas'}
+          </span>
+        </p>
 
-            return (
-              <div
-                key={habit.id}
-                className={`flex items-center justify-between ${!enabled ? 'opacity-40' : ''}`}
-              >
-                <div className="flex items-center gap-2">
-                  <HabitIcon className="size-4 text-primary" />
-                  <span className="text-text-primary text-sm">
-                    {habit.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`font-mono text-sm font-semibold ${count > 0 ? 'text-teal' : 'text-text-muted'}`}
+        {completedHabits.length === 0 ? (
+          <p className="mt-5 border-t border-border pt-4 text-sm leading-relaxed text-text-muted">
+            Tus pausas completadas van a aparecer acá.
+          </p>
+        ) : (
+          <section
+            className="mt-6 border-t border-border pt-4"
+            aria-labelledby="summary-habits-title"
+          >
+            <h3
+              id="summary-habits-title"
+              className="text-sm font-medium text-text-secondary"
+            >
+              Por hábito
+            </h3>
+            <ul className="mt-1 divide-y divide-border">
+              {completedHabits.map(({ habit, count }) => {
+                const HabitIcon = habit.icon;
+
+                return (
+                  <li
+                    key={habit.id}
+                    className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm"
                   >
-                    {count}
-                  </span>
-                  <span className="text-text-muted text-xs">
-                    {count === 1 ? 'vez' : 'veces'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-bg text-teal">
+                        <HabitIcon className="size-[18px]" aria-hidden="true" />
+                      </span>
+                      {habit.name}
+                    </span>
+                    <span className="shrink-0 text-text-secondary tabular-nums">
+                      <strong className="font-semibold text-text-primary">
+                        {count}
+                      </strong>{' '}
+                      {count === 1 ? 'pausa' : 'pausas'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
-        {/* Divider + mensaje */}
-        <div className="h-px bg-border my-5" />
+        <div className="h-px bg-border my-4" />
         <p className="font-mono text-xs text-text-muted text-center">
           {totalCompleted === 0
-            ? 'Mañana es otro día 💪'
+            ? 'Mañana es otro día'
             : totalCompleted < 5
               ? '¡Buen comienzo!'
               : '¡Excelente jornada!'}
         </p>
-
-        <button onClick={onClose} className="btn-primary w-full mt-4">
-          Cerrar
-        </button>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -101,16 +101,15 @@ export function useHabits() {
         },
       ];
     });
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(habit.name, { body: habit.description });
+    if (typeof window.Notification === 'function' && window.Notification.permission === 'granted') {
+      try {
+        new window.Notification(habit.name, { body: habit.description });
+      } catch {
+        // Some browsers only allow notifications through a service worker.
+        // The reminder in the app still works.
+      }
     }
   };
-
-  useEffect(() => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, []);
 
   useEffect(() => {
     tickRef.current = setInterval(() => {
@@ -263,6 +262,7 @@ export function useHabits() {
     habitStates,
     notifications,
     isDnd,
+    dndManual,
     dndSchedule,
     enabledCount,
     totalCompleted,
@@ -276,6 +276,7 @@ export function useHabits() {
     setActiveHours,
     isActiveHours: isWithinActiveHours(activeHours.start, activeHours.end),
     showSummary,
+    openSummary: () => setShowSummary(true),
     closeSummary: () => setShowSummary(false),
     visibleHabits,
     toggleVisibility,

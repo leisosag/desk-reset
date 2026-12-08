@@ -1,89 +1,83 @@
 import { HABITS } from '../data/habits';
-import { X } from '@phosphor-icons/react';
+import Modal from './Modal';
 
-export default function SummaryModal({ habitStates, onClose }) {
-  const totalCompleted = Object.values(habitStates).reduce(
-    (acc, s) => acc + s.completedToday,
-    0,
-  );
+export default function SummaryModal({ habitStates, totalCompleted, onClose }) {
+  const completedHabits = HABITS.map((habit) => ({
+    habit,
+    count: habitStates[habit.id]?.completedToday ?? 0,
+  }))
+    .filter(({ count }) => count > 0)
+    .sort((first, second) => second.count - first.count);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <Modal
+      title="Resumen del día"
+      titleId="daily-summary-title"
+      closeLabel="Cerrar resumen"
+      onClose={onClose}
+    >
+      <div className="px-5 pt-5 pb-6 sm:px-6">
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-5xl leading-none font-semibold tracking-tight text-teal tabular-nums">
+            {totalCompleted}
+          </span>{' '}
+          <span className="text-sm font-medium text-text-secondary">
+            {totalCompleted === 1 ? 'pausa completada' : 'pausas completadas'}
+          </span>
+        </p>
 
-      {/* Modal */}
-      <div className="relative z-10 bg-surface border border-border rounded-2xl p-6 w-full max-w-sm mx-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-        {/* Header */}
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="text-text-primary font-semibold text-xl">
-              Resumen del día
-            </h2>
-            <p className="text-text-muted text-xs mt-0.5">
-              {totalCompleted} hábito{totalCompleted !== 1 ? 's' : ''}{' '}
-              completado{totalCompleted !== 1 ? 's' : ''}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="btn-close cursor-pointer text-text-muted hover:text-text-secondary"
-            aria-label="Cerrar resumen"
+        {completedHabits.length === 0 ? (
+          <p className="mt-5 border-t border-border pt-4 text-sm leading-relaxed text-text-muted">
+            Tus pausas completadas van a aparecer acá.
+          </p>
+        ) : (
+          <section
+            className="mt-6 border-t border-border pt-4"
+            aria-labelledby="summary-habits-title"
           >
-            <X />
-          </button>
-        </div>
+            <h3
+              id="summary-habits-title"
+              className="text-sm font-medium text-text-secondary"
+            >
+              Por hábito
+            </h3>
+            <ul className="mt-1 divide-y divide-border">
+              {completedHabits.map(({ habit, count }) => {
+                const HabitIcon = habit.icon;
 
-        {/* Lista de hábitos */}
-        <div className="flex flex-col gap-3">
-          {HABITS.map((habit) => {
-            const count = habitStates[habit.id]?.completedToday ?? 0;
-            const enabled = habitStates[habit.id]?.enabled;
-            const HabitIcon = habit.icon;
-
-            return (
-              <div
-                key={habit.id}
-                className={`flex items-center justify-between ${!enabled ? 'opacity-40' : ''}`}
-              >
-                <div className="flex items-center gap-2">
-                  <HabitIcon className="size-4 text-primary" />
-                  <span className="text-text-primary text-sm">
-                    {habit.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`font-mono text-sm font-semibold ${count > 0 ? 'text-teal' : 'text-text-muted'}`}
+                return (
+                  <li
+                    key={habit.id}
+                    className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm"
                   >
-                    {count}
-                  </span>
-                  <span className="text-text-muted text-xs">
-                    {count === 1 ? 'vez' : 'veces'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-bg text-teal">
+                        <HabitIcon className="size-[18px]" aria-hidden="true" />
+                      </span>
+                      {habit.name}
+                    </span>
+                    <span className="shrink-0 text-text-secondary tabular-nums">
+                      <strong className="font-semibold text-text-primary">
+                        {count}
+                      </strong>{' '}
+                      {count === 1 ? 'pausa' : 'pausas'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
-        {/* Divider + mensaje */}
-        <div className="h-px bg-border my-5" />
+        <div className="h-px bg-border my-4" />
         <p className="font-mono text-xs text-text-muted text-center">
           {totalCompleted === 0
-            ? 'Mañana es otro día 💪'
+            ? 'Mañana es otro día'
             : totalCompleted < 5
               ? '¡Buen comienzo!'
               : '¡Excelente jornada!'}
         </p>
-
-        <button onClick={onClose} className="btn-primary w-full mt-4">
-          Cerrar
-        </button>
       </div>
-    </div>
+    </Modal>
   );
 }
